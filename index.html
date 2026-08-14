@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Hotel Ordering System</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -11,11 +14,12 @@
 
 <div id="app"></div>
 
+
 <script type="module">
 
-/* =========================
+/* =====================================================
    FIREBASE
-========================= */
+===================================================== */
 
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
@@ -32,45 +36,67 @@ from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
 
 const firebaseConfig = {
+
     apiKey: "AIzaSyDdnXVtu6RLFCkNXU8ohDw_YSm9diQs1s",
+
     authDomain: "hotel-20641.firebaseapp.com",
+
     projectId: "hotel-20641",
+
     storageBucket: "hotel-20641.firebasestorage.app",
+
     messagingSenderId: "693087814918",
+
     appId: "1:693087814918:web:a024d67808228f6c270a87"
+
 };
 
-const firebaseApp = initializeApp(firebaseConfig);
-const db = getFirestore(firebaseApp);
+
+const firebaseApp =
+    initializeApp(firebaseConfig);
 
 
-/* =========================
+const db =
+    getFirestore(firebaseApp);
+
+
+/* =====================================================
    VARIABLES
-========================= */
+===================================================== */
 
 let selectedTable = null;
+
 let cart = [];
 
 
-/* =========================
+/* =====================================================
    MENU
-========================= */
+===================================================== */
 
 const menu = [
+
     ["Chicken Biriyani", 180],
+
     ["Chicken 65", 160],
+
     ["Parotta", 20],
+
     ["Fried Rice", 140],
+
     ["Chicken Fried Rice", 170],
+
     ["Coke", 40],
+
     ["Meals", 120],
+
     ["Dosa", 50]
+
 ];
 
 
-/* =========================
-   LOGIN
-========================= */
+/* =====================================================
+   LOGIN PAGE
+===================================================== */
 
 function loginPage() {
 
@@ -101,17 +127,23 @@ function loginPage() {
             <p id="message"></p>
 
         </div>
+
     `;
+
 
     document
         .getElementById("loginBtn")
-        .addEventListener("click", login);
+        .addEventListener(
+            "click",
+            login
+        );
+
 }
 
 
-/* =========================
+/* =====================================================
    LOGIN
-========================= */
+===================================================== */
 
 function login() {
 
@@ -121,22 +153,31 @@ function login() {
     const password =
         document.getElementById("password").value;
 
-    if (username === "waiter" && password === "1234") {
+
+    if (
+        username === "waiter" &&
+        password === "1234"
+    ) {
 
         showTables();
 
-    } else {
+    }
 
-        document.getElementById("message").innerText =
+    else {
+
+        document
+            .getElementById("message")
+            .innerText =
             "❌ Wrong username or password.";
 
     }
+
 }
 
 
-/* =========================
-   TABLES
-========================= */
+/* =====================================================
+   TABLE PAGE
+===================================================== */
 
 function showTables() {
 
@@ -149,9 +190,15 @@ function showTables() {
             <p>Welcome, Waiter</p>
 
             <div class="tables">
+
     `;
 
-    for (let i = 1; i <= 6; i++) {
+
+    for (
+        let i = 1;
+        i <= 6;
+        i++
+    ) {
 
         html += `
 
@@ -160,14 +207,20 @@ function showTables() {
                 data-table="${i}"
             >
 
-                Table ${i}<br>
+                Table ${i}
 
-                <span>Available</span>
+                <br>
+
+                <span>
+                    Available
+                </span>
 
             </button>
 
         `;
+
     }
+
 
     html += `
 
@@ -176,58 +229,70 @@ function showTables() {
             <br>
 
             <button id="kitchenBtn">
+
                 👨‍🍳 OPEN KITCHEN DISPLAY
+
             </button>
 
         </div>
+
     `;
 
-    document.getElementById("app").innerHTML = html;
 
+    document
+        .getElementById("app")
+        .innerHTML = html;
 
-    /* TABLE BUTTONS */
 
     document
         .querySelectorAll("[data-table]")
         .forEach(button => {
 
-            button.addEventListener("click", function() {
+            button.addEventListener(
+                "click",
+                function () {
 
-                const tableNumber =
-                    Number(this.dataset.table);
+                    selectTable(
+                        Number(
+                            this.dataset.table
+                        )
+                    );
 
-                selectTable(tableNumber);
-
-            });
+                }
+            );
 
         });
 
 
-    /* KITCHEN BUTTON */
-
     document
         .getElementById("kitchenBtn")
-        .addEventListener("click", openKitchen);
+        .addEventListener(
+            "click",
+            openKitchen
+        );
+
 }
 
 
-/* =========================
+/* =====================================================
    SELECT TABLE
-========================= */
+===================================================== */
 
 function selectTable(tableNumber) {
 
-    selectedTable = tableNumber;
+    selectedTable =
+        tableNumber;
 
     cart = [];
 
     showMenu();
+
 }
 
 
-/* =========================
+/* =====================================================
    MENU PAGE
-========================= */
+===================================================== */
 
 function showMenu() {
 
@@ -237,33 +302,45 @@ function showMenu() {
 
             <h1>🍽️ Hotel Menu</h1>
 
-            <h2>Table ${selectedTable}</h2>
+            <h2>
+                Table ${selectedTable}
+            </h2>
 
             <div class="menu">
+
     `;
 
 
-    menu.forEach((item, index) => {
+    menu.forEach(
+        (item, index) => {
 
-        html += `
+            html += `
 
-            <div class="menu-item">
+                <div class="menu-item">
 
-                <h3>${item[0]}</h3>
+                    <h3>
+                        ${item[0]}
+                    </h3>
 
-                <p>₹${item[1]}</p>
+                    <p>
+                        ₹${item[1]}
+                    </p>
 
-                <button
-                    class="add-button"
-                    data-index="${index}"
-                >
-                    ADD
-                </button>
+                    <button
+                        class="add-button"
+                        data-index="${index}"
+                    >
 
-            </div>
+                        ADD
 
-        `;
-    });
+                    </button>
+
+                </div>
+
+            `;
+
+        }
+    );
 
 
     html += `
@@ -273,78 +350,102 @@ function showMenu() {
             <br>
 
             <button id="viewCartBtn">
-                🛒 VIEW CART (${cart.length})
+
+                🛒 VIEW CART
+                (${cart.length})
+
             </button>
 
             <br><br>
 
             <button id="changeTableBtn">
+
                 ← CHANGE TABLE
+
             </button>
 
         </div>
+
     `;
 
 
-    document.getElementById("app").innerHTML = html;
+    document
+        .getElementById("app")
+        .innerHTML = html;
 
-
-    /* ADD BUTTONS */
 
     document
         .querySelectorAll(".add-button")
         .forEach(button => {
 
-            button.addEventListener("click", function() {
+            button.addEventListener(
+                "click",
+                function () {
 
-                const index =
-                    Number(this.dataset.index);
+                    addItem(
+                        Number(
+                            this.dataset.index
+                        )
+                    );
 
-                addItem(index);
-
-            });
+                }
+            );
 
         });
 
 
-    /* VIEW CART */
-
     document
         .getElementById("viewCartBtn")
-        .addEventListener("click", showCart);
+        .addEventListener(
+            "click",
+            showCart
+        );
 
-
-    /* CHANGE TABLE */
 
     document
         .getElementById("changeTableBtn")
-        .addEventListener("click", showTables);
+        .addEventListener(
+            "click",
+            showTables
+        );
+
 }
 
 
-/* =========================
+/* =====================================================
    ADD ITEM
-========================= */
+===================================================== */
 
 function addItem(index) {
 
-    const name = menu[index][0];
-    const price = menu[index][1];
+    const name =
+        menu[index][0];
+
+    const price =
+        menu[index][1];
+
 
     const existing =
-        cart.find(item => item.name === name);
+        cart.find(
+            item =>
+                item.name === name
+        );
 
 
     if (existing) {
 
         existing.quantity++;
 
-    } else {
+    }
+
+    else {
 
         cart.push({
 
             name: name,
+
             price: price,
+
             quantity: 1
 
         });
@@ -353,12 +454,13 @@ function addItem(index) {
 
 
     showMenu();
+
 }
 
 
-/* =========================
+/* =====================================================
    CART
-========================= */
+===================================================== */
 
 function showCart() {
 
@@ -368,7 +470,10 @@ function showCart() {
 
             <h1>🛒 Order Cart</h1>
 
-            <h2>Table ${selectedTable}</h2>
+            <h2>
+                Table ${selectedTable}
+            </h2>
+
     `;
 
 
@@ -378,208 +483,273 @@ function showCart() {
     if (cart.length === 0) {
 
         html += `
-            <p>Your cart is empty.</p>
+
+            <p>
+                Your cart is empty.
+            </p>
+
         `;
 
     }
 
 
-    cart.forEach((item, index) => {
+    cart.forEach(
+        (item, index) => {
 
-        const itemTotal =
-            item.price * item.quantity;
+            const itemTotal =
+                item.price *
+                item.quantity;
 
-        total += itemTotal;
+
+            total += itemTotal;
 
 
-        html += `
+            html += `
 
-            <div class="cart-item">
+                <div class="cart-item">
 
-                <h3>${item.name}</h3>
+                    <h3>
+                        ${item.name}
+                    </h3>
 
-                <p>
-                    ₹${item.price}
-                    ×
-                    ${item.quantity}
-                    =
-                    ₹${itemTotal}
-                </p>
+                    <p>
 
-                <button
-                    class="increaseBtn"
-                    data-index="${index}"
-                >
-                    +
-                </button>
+                        ₹${item.price}
+                        ×
+                        ${item.quantity}
+                        =
+                        ₹${itemTotal}
 
-                <strong>
-                    ${item.quantity}
-                </strong>
+                    </p>
 
-                <button
-                    class="decreaseBtn"
-                    data-index="${index}"
-                >
-                    −
-                </button>
+                    <button
+                        class="increaseBtn"
+                        data-index="${index}"
+                    >
 
-            </div>
+                        +
 
-        `;
-    });
+                    </button>
+
+                    <strong>
+
+                        ${item.quantity}
+
+                    </strong>
+
+                    <button
+                        class="decreaseBtn"
+                        data-index="${index}"
+                    >
+
+                        −
+
+                    </button>
+
+                </div>
+
+            `;
+
+        }
+    );
 
 
     html += `
 
             <hr>
 
-            <h2>Total: ₹${total}</h2>
+            <h2>
+                Total: ₹${total}
+            </h2>
 
             <br>
 
             <button
                 id="sendKitchenBtn"
-                ${cart.length === 0 ? "disabled" : ""}
+                ${cart.length === 0
+                    ? "disabled"
+                    : ""}
             >
+
                 👨‍🍳 SEND TO KITCHEN
+
             </button>
 
             <br><br>
 
             <button id="backMenuBtn">
+
                 ← BACK TO MENU
+
             </button>
 
         </div>
+
     `;
 
 
-    document.getElementById("app").innerHTML = html;
+    document
+        .getElementById("app")
+        .innerHTML = html;
 
-
-    /* INCREASE */
 
     document
         .querySelectorAll(".increaseBtn")
         .forEach(button => {
 
-            button.addEventListener("click", function() {
+            button.addEventListener(
+                "click",
+                function () {
 
-                increaseItem(
-                    Number(this.dataset.index)
-                );
+                    increaseItem(
+                        Number(
+                            this.dataset.index
+                        )
+                    );
 
-            });
+                }
+            );
 
         });
 
-
-    /* DECREASE */
 
     document
         .querySelectorAll(".decreaseBtn")
         .forEach(button => {
 
-            button.addEventListener("click", function() {
+            button.addEventListener(
+                "click",
+                function () {
 
-                decreaseItem(
-                    Number(this.dataset.index)
-                );
+                    decreaseItem(
+                        Number(
+                            this.dataset.index
+                        )
+                    );
 
-            });
+                }
+            );
 
         });
 
 
-    /* SEND */
-
     document
         .getElementById("sendKitchenBtn")
-        .addEventListener("click", sendToKitchen);
+        .addEventListener(
+            "click",
+            sendToKitchen
+        );
 
-
-    /* BACK */
 
     document
         .getElementById("backMenuBtn")
-        .addEventListener("click", showMenu);
+        .addEventListener(
+            "click",
+            showMenu
+        );
+
 }
 
 
-/* =========================
-   INCREASE
-========================= */
+/* =====================================================
+   INCREASE ITEM
+===================================================== */
 
 function increaseItem(index) {
 
     cart[index].quantity++;
 
     showCart();
+
 }
 
 
-/* =========================
-   DECREASE
-========================= */
+/* =====================================================
+   DECREASE ITEM
+===================================================== */
 
 function decreaseItem(index) {
 
     cart[index].quantity--;
 
 
-    if (cart[index].quantity <= 0) {
+    if (
+        cart[index].quantity <= 0
+    ) {
 
-        cart.splice(index, 1);
+        cart.splice(
+            index,
+            1
+        );
 
     }
 
 
     showCart();
+
 }
 
 
-/* =========================
-   SEND TO KITCHEN
-========================= */
+/* =====================================================
+   SEND ORDER TO FIREBASE
+===================================================== */
 
 async function sendToKitchen() {
 
-    if (cart.length === 0) {
+    if (
+        cart.length === 0
+    ) {
 
-        alert("Cart is empty!");
+        alert(
+            "Cart is empty!"
+        );
 
         return;
+
     }
 
 
-    const total = cart.reduce(
+    const total =
+        cart.reduce(
 
-        (sum, item) =>
-            sum + (item.price * item.quantity),
+            (sum, item) =>
 
-        0
+                sum +
+                (
+                    item.price *
+                    item.quantity
+                ),
 
-    );
+            0
+
+        );
 
 
     try {
 
         await addDoc(
 
-            collection(db, "orders"),
+            collection(
+                db,
+                "orders"
+            ),
 
             {
 
-                table: selectedTable,
+                table:
+                    selectedTable,
 
-                items: cart,
+                items:
+                    cart,
 
-                total: total,
+                total:
+                    total,
 
-                status: "pending",
+                status:
+                    "pending",
 
-                createdAt: Date.now()
+                createdAt:
+                    Date.now()
 
             }
 
@@ -587,9 +757,11 @@ async function sendToKitchen() {
 
 
         alert(
+
             "✅ Order for Table " +
             selectedTable +
             " sent to kitchen!"
+
         );
 
 
@@ -597,93 +769,148 @@ async function sendToKitchen() {
 
         showTables();
 
+    }
 
-    } catch (error) {
 
-        console.error(error);
+    catch (error) {
+
+        console.error(
+            error
+        );
+
 
         alert(
+
             "❌ Could not send order.\n\n" +
             error.message
+
         );
 
     }
+
 }
 
 
-/* =========================
+/* =====================================================
    KITCHEN PAGE
-========================= */
+===================================================== */
 
 function kitchenPage() {
 
-    document.getElementById("app").innerHTML = `
+    document
+        .getElementById("app")
+        .innerHTML = `
 
         <div class="kitchen-page">
 
-            <h1>👨‍🍳 KITCHEN DISPLAY</h1>
+            <h1>
+                👨‍🍳 KITCHEN DISPLAY
+            </h1>
 
-            <h3>🔴 LIVE ORDERS</h3>
+            <h3>
+                🔴 LIVE ORDERS
+            </h3>
 
             <div id="orders">
 
-                <h2>Loading orders...</h2>
+                <h2>
+                    Loading orders...
+                </h2>
 
             </div>
 
         </div>
+
     `;
 
 
     listenForOrders();
+
 }
 
 
-/* =========================
-   REAL-TIME LISTENER
-========================= */
+/* =====================================================
+   REAL-TIME KITCHEN ORDERS
+===================================================== */
+
 function listenForOrders() {
 
     const ordersElement =
-        document.getElementById("orders");
+        document.getElementById(
+            "orders"
+        );
+
 
     onSnapshot(
 
-        collection(db, "orders"),
+        collection(
+            db,
+            "orders"
+        ),
 
         snapshot => {
 
-            ordersElement.innerHTML = "";
 
-            let pendingOrders = [];
+            /* -----------------------------------------
+               FIND ONLY PENDING ORDERS
+            ----------------------------------------- */
 
-            snapshot.forEach(orderDoc => {
+            const pendingOrders = [];
 
-                const order = orderDoc.data();
 
-                if (order.status !== "completed") {
+            snapshot.forEach(
+                orderDoc => {
 
-                    pendingOrders.push({
-                        id: orderDoc.id,
-                        ...order
-                    });
+                    const order =
+                        orderDoc.data();
+
+
+                    if (
+                        order.status ===
+                        "pending"
+                    ) {
+
+                        pendingOrders.push({
+
+                            id:
+                                orderDoc.id,
+
+                            ...order
+
+                        });
+
+                    }
 
                 }
+            );
 
-            });
+
+            /* -----------------------------------------
+               SORT NEWEST FIRST
+            ----------------------------------------- */
+
+            pendingOrders.sort(
+                (a, b) =>
+                    b.createdAt -
+                    a.createdAt
+            );
 
 
-            /* =========================
-               NO PENDING ORDERS
-            ========================= */
+            /* -----------------------------------------
+               NO ORDERS
+            ----------------------------------------- */
 
-            if (pendingOrders.length === 0) {
+            if (
+                pendingOrders.length === 0
+            ) {
 
                 ordersElement.innerHTML = `
 
                     <div class="no-orders">
 
-                        <h2>🍽️ NO PENDING ORDERS</h2>
+                        <h2>
+                            🍽️ NO PENDING ORDERS
+                        </h2>
 
                         <p>
                             Waiting for new orders...
@@ -694,109 +921,140 @@ function listenForOrders() {
                 `;
 
                 return;
+
             }
 
 
-            /* =========================
-               ORDERS LEFT
-            ========================= */
+            /* -----------------------------------------
+               ORDER COUNT
+            ----------------------------------------- */
 
-            const countText =
-                pendingOrders.length === 1
+            const count =
+                pendingOrders.length;
+
+
+            const orderText =
+                count === 1
                     ? "1 ORDER LEFT"
-                    : pendingOrders.length + " ORDERS LEFT";
+                    : count +
+                      " ORDERS LEFT";
 
 
-            ordersElement.innerHTML = `
+            let html = `
 
-                <h2 class="orders-left">
-                    🔴 ${countText}
-                </h2>
+                <div class="orders-count">
+
+                    🔴 ${orderText}
+
+                </div>
 
             `;
 
 
-            /* =========================
-               SHOW EACH ORDER
-            ========================= */
+            /* -----------------------------------------
+               DISPLAY ORDERS
+            ----------------------------------------- */
 
-            pendingOrders.forEach(order => {
+            pendingOrders.forEach(
+                order => {
 
-                let itemsHTML = "";
+                    let itemsHTML = "";
 
 
-                order.items.forEach(item => {
+                    if (
+                        Array.isArray(
+                            order.items
+                        )
+                    ) {
 
-                    itemsHTML += `
+                        order.items.forEach(
+                            item => {
 
-                        <div class="kitchen-item">
+                                itemsHTML += `
 
-                            <span>
-                                ${item.name}
-                            </span>
+                                    <div
+                                        class="kitchen-item"
+                                    >
 
-                            <strong>
-                                × ${item.quantity}
-                            </strong>
+                                        <span>
+                                            ${item.name}
+                                        </span>
+
+                                        <strong>
+                                            ×
+                                            ${item.quantity}
+                                        </strong>
+
+                                    </div>
+
+                                `;
+
+                            }
+                        );
+
+                    }
+
+
+                    html += `
+
+                        <div
+                            class="order-card"
+                        >
+
+                            <h2>
+
+                                🔔 TABLE
+                                ${order.table}
+
+                            </h2>
+
+                            <hr>
+
+                            ${itemsHTML}
+
+                            <hr>
+
+                            <h3>
+
+                                Total:
+                                ₹${order.total}
+
+                            </h3>
+
+                            <button
+                                class="complete-button"
+                                data-id="${order.id}"
+                            >
+
+                                ✅ ORDER COMPLETED
+
+                            </button>
 
                         </div>
 
                     `;
 
-                });
+                }
+            );
 
 
-                const card =
-                    document.createElement("div");
+            ordersElement.innerHTML =
+                html;
 
 
-                card.className = "order-card";
-
-
-                card.innerHTML = `
-
-                    <h2>
-                        🔔 TABLE ${order.table}
-                    </h2>
-
-                    <hr>
-
-                    ${itemsHTML}
-
-                    <hr>
-
-                    <h3>
-                        Total: ₹${order.total}
-                    </h3>
-
-                    <br>
-
-                    <button
-                        class="complete-button"
-                        data-id="${order.id}"
-                    >
-                        ✅ ORDER COMPLETED
-                    </button>
-
-                `;
-
-
-                ordersElement.appendChild(card);
-
-            });
-
-
-            /* =========================
+            /* -----------------------------------------
                COMPLETE BUTTONS
-            ========================= */
+            ----------------------------------------- */
 
             document
-                .querySelectorAll(".complete-button")
+                .querySelectorAll(
+                    ".complete-button"
+                )
                 .forEach(button => {
 
                     button.addEventListener(
                         "click",
-                        function() {
+                        function () {
 
                             completeOrder(
                                 this.dataset.id
@@ -809,9 +1067,13 @@ function listenForOrders() {
 
         },
 
+
         error => {
 
-            console.error(error);
+            console.error(
+                error
+            );
+
 
             ordersElement.innerHTML = `
 
@@ -830,171 +1092,62 @@ function listenForOrders() {
         }
 
     );
-}
 
-                pendingOrders++;
-
-
-                let itemsHTML = "";
-
-
-                order.items.forEach(item => {
-
-                    itemsHTML += `
-
-                        <div class="kitchen-item">
-
-                            <span>
-                                ${item.name}
-                            </span>
-
-                            <strong>
-                                × ${item.quantity}
-                            </strong>
-
-                        </div>
-
-                    `;
-                });
-
-
-                const card =
-                    document.createElement("div");
-
-
-                card.className =
-                    "order-card";
-
-
-                card.innerHTML = `
-
-                    <h2>
-                        🔔 TABLE ${order.table}
-                    </h2>
-
-                    <hr>
-
-                    ${itemsHTML}
-
-                    <hr>
-
-                    <h3>
-                        Total: ₹${order.total}
-                    </h3>
-
-                    <br>
-
-                    <button
-                        class="complete-button"
-                        data-id="${orderDoc.id}"
-                    >
-                        ✅ ORDER COMPLETED
-                    </button>
-
-                `;
-
-
-                ordersElement.appendChild(card);
-
-            });
-
-
-            if (pendingOrders === 0) {
-
-                ordersElement.innerHTML = `
-
-                    <div class="no-orders">
-
-                        <h2>🍽️ No pending orders</h2>
-
-                        <p>
-                            Waiting for new orders...
-                        </p>
-
-                    </div>
-
-                `;
-
-            }
-
-
-            /* COMPLETE BUTTONS */
-
-            document
-                .querySelectorAll(".complete-button")
-                .forEach(button => {
-
-                    button.addEventListener(
-                        "click",
-                        function() {
-
-                            completeOrder(
-                                this.dataset.id
-                            );
-
-                        }
-                    );
-
-                });
-
-        },
-
-        error => {
-
-            console.error(error);
-
-            ordersElement.innerHTML = `
-
-                <div class="error">
-
-                    ❌ Firebase Error
-
-                    <br><br>
-
-                    ${error.message}
-
-                </div>
-
-            `;
-
-        }
-
-    );
 }
 
 
-/* =========================
+/* =====================================================
    COMPLETE ORDER
-========================= */
+===================================================== */
 
-async function completeOrder(orderId) {
+async function completeOrder(
+    orderId
+) {
 
     try {
 
         await updateDoc(
 
-            doc(db, "orders", orderId),
+            doc(
+                db,
+                "orders",
+                orderId
+            ),
 
             {
-                status: "completed"
+
+                status:
+                    "completed"
+
             }
 
         );
 
-    } catch (error) {
+    }
+
+
+    catch (error) {
+
+        console.error(
+            error
+        );
+
 
         alert(
-            "❌ Could not complete order:\n" +
+
+            "❌ Could not complete order:\n\n" +
             error.message
+
         );
 
     }
+
 }
 
 
-/* =========================
+/* =====================================================
    OPEN KITCHEN
-========================= */
+===================================================== */
 
 function openKitchen() {
 
@@ -1006,12 +1159,13 @@ function openKitchen() {
         "_blank"
 
     );
+
 }
 
 
-/* =========================
-   START WEBSITE
-========================= */
+/* =====================================================
+   CHECK URL
+===================================================== */
 
 const params =
     new URLSearchParams(
@@ -1019,11 +1173,16 @@ const params =
     );
 
 
-if (params.get("kitchen") === "true") {
+if (
+    params.get("kitchen") ===
+    "true"
+) {
 
     kitchenPage();
 
-} else {
+}
+
+else {
 
     loginPage();
 
@@ -1032,4 +1191,5 @@ if (params.get("kitchen") === "true") {
 </script>
 
 </body>
+
 </html>
