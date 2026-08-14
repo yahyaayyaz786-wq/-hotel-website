@@ -3,467 +3,796 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Hotel Ordering System</title>
-
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <!-- LOGIN PAGE -->
+<div id="app"></div>
 
-    <div class="login-page">
+<script type="module">
 
-        <h1>🍽️ Hotel Ordering System</h1>
+/* =========================
+   FIREBASE
+========================= */
 
-        <h2>Waiter Login</h2>
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 
-        <label>Username</label>
-
-        <input
-            type="text"
-            id="username"
-            placeholder="Enter username"
-        >
-
-        <label>Password</label>
-
-        <input
-            type="password"
-            id="password"
-            placeholder="Enter password"
-        >
-
-        <button onclick="login()">
-            LOGIN
-        </button>
-
-        <p id="message"></p>
-
-    </div>
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    onSnapshot,
+    updateDoc,
+    doc
+}
+from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
 
-    <script>
+const firebaseConfig = {
+    apiKey: "AIzaSyDdnXVtu6RLFCkNXU8ohDw_YSm9diQs1s",
+    authDomain: "hotel-20641.firebaseapp.com",
+    projectId: "hotel-20641",
+    storageBucket: "hotel-20641.firebasestorage.app",
+    messagingSenderId: "693087814918",
+    appId: "1:693087814918:web:a024d67808228f6c270a87"
+};
 
-        // -------------------------------
-        // GLOBAL VARIABLES
-        // -------------------------------
-
-        let selectedTable = null;
-
-        let cart = [];
-
-
-        // -------------------------------
-        // LOGIN
-        // -------------------------------
-
-        function login() {
-
-            const username =
-                document.getElementById("username").value;
-
-            const password =
-                document.getElementById("password").value;
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getFirestore(firebaseApp);
 
 
-            if (username === "waiter" && password === "1234") {
+/* =========================
+   VARIABLES
+========================= */
 
-                showTables();
+let selectedTable = null;
+let cart = [];
 
-            } else {
 
-                document.getElementById("message").innerText =
-                    "Wrong username or password.";
+/* =========================
+   MENU
+========================= */
+
+const menu = [
+    ["Chicken Biriyani", 180],
+    ["Chicken 65", 160],
+    ["Parotta", 20],
+    ["Fried Rice", 140],
+    ["Chicken Fried Rice", 170],
+    ["Coke", 40],
+    ["Meals", 120],
+    ["Dosa", 50]
+];
+
+
+/* =========================
+   LOGIN
+========================= */
+
+function loginPage() {
+
+    document.getElementById("app").innerHTML = `
+
+        <div class="login-page">
+
+            <h1>🍽️ Hotel Ordering System</h1>
+
+            <h2>Waiter Login</h2>
+
+            <input
+                id="username"
+                type="text"
+                placeholder="Username"
+            >
+
+            <input
+                id="password"
+                type="password"
+                placeholder="Password"
+            >
+
+            <button id="loginBtn">
+                LOGIN
+            </button>
+
+            <p id="message"></p>
+
+        </div>
+    `;
+
+    document
+        .getElementById("loginBtn")
+        .addEventListener("click", login);
+}
+
+
+/* =========================
+   LOGIN
+========================= */
+
+function login() {
+
+    const username =
+        document.getElementById("username").value;
+
+    const password =
+        document.getElementById("password").value;
+
+    if (username === "waiter" && password === "1234") {
+
+        showTables();
+
+    } else {
+
+        document.getElementById("message").innerText =
+            "❌ Wrong username or password.";
+
+    }
+}
+
+
+/* =========================
+   TABLES
+========================= */
+
+function showTables() {
+
+    let html = `
+
+        <div class="tables-page">
+
+            <h1>🍽️ Select Table</h1>
+
+            <p>Welcome, Waiter</p>
+
+            <div class="tables">
+    `;
+
+    for (let i = 1; i <= 6; i++) {
+
+        html += `
+
+            <button
+                class="table available"
+                data-table="${i}"
+            >
+
+                Table ${i}<br>
+
+                <span>Available</span>
+
+            </button>
+
+        `;
+    }
+
+    html += `
+
+            </div>
+
+            <br>
+
+            <button id="kitchenBtn">
+                👨‍🍳 OPEN KITCHEN DISPLAY
+            </button>
+
+        </div>
+    `;
+
+    document.getElementById("app").innerHTML = html;
+
+
+    /* TABLE BUTTONS */
+
+    document
+        .querySelectorAll("[data-table]")
+        .forEach(button => {
+
+            button.addEventListener("click", function() {
+
+                const tableNumber =
+                    Number(this.dataset.table);
+
+                selectTable(tableNumber);
+
+            });
+
+        });
+
+
+    /* KITCHEN BUTTON */
+
+    document
+        .getElementById("kitchenBtn")
+        .addEventListener("click", openKitchen);
+}
+
+
+/* =========================
+   SELECT TABLE
+========================= */
+
+function selectTable(tableNumber) {
+
+    selectedTable = tableNumber;
+
+    cart = [];
+
+    showMenu();
+}
+
+
+/* =========================
+   MENU PAGE
+========================= */
+
+function showMenu() {
+
+    let html = `
+
+        <div class="menu-page">
+
+            <h1>🍽️ Hotel Menu</h1>
+
+            <h2>Table ${selectedTable}</h2>
+
+            <div class="menu">
+    `;
+
+
+    menu.forEach((item, index) => {
+
+        html += `
+
+            <div class="menu-item">
+
+                <h3>${item[0]}</h3>
+
+                <p>₹${item[1]}</p>
+
+                <button
+                    class="add-button"
+                    data-index="${index}"
+                >
+                    ADD
+                </button>
+
+            </div>
+
+        `;
+    });
+
+
+    html += `
+
+            </div>
+
+            <br>
+
+            <button id="viewCartBtn">
+                🛒 VIEW CART (${cart.length})
+            </button>
+
+            <br><br>
+
+            <button id="changeTableBtn">
+                ← CHANGE TABLE
+            </button>
+
+        </div>
+    `;
+
+
+    document.getElementById("app").innerHTML = html;
+
+
+    /* ADD BUTTONS */
+
+    document
+        .querySelectorAll(".add-button")
+        .forEach(button => {
+
+            button.addEventListener("click", function() {
+
+                const index =
+                    Number(this.dataset.index);
+
+                addItem(index);
+
+            });
+
+        });
+
+
+    /* VIEW CART */
+
+    document
+        .getElementById("viewCartBtn")
+        .addEventListener("click", showCart);
+
+
+    /* CHANGE TABLE */
+
+    document
+        .getElementById("changeTableBtn")
+        .addEventListener("click", showTables);
+}
+
+
+/* =========================
+   ADD ITEM
+========================= */
+
+function addItem(index) {
+
+    const name = menu[index][0];
+    const price = menu[index][1];
+
+    const existing =
+        cart.find(item => item.name === name);
+
+
+    if (existing) {
+
+        existing.quantity++;
+
+    } else {
+
+        cart.push({
+
+            name: name,
+            price: price,
+            quantity: 1
+
+        });
+
+    }
+
+
+    showMenu();
+}
+
+
+/* =========================
+   CART
+========================= */
+
+function showCart() {
+
+    let html = `
+
+        <div class="cart-page">
+
+            <h1>🛒 Order Cart</h1>
+
+            <h2>Table ${selectedTable}</h2>
+    `;
+
+
+    let total = 0;
+
+
+    if (cart.length === 0) {
+
+        html += `
+            <p>Your cart is empty.</p>
+        `;
+
+    }
+
+
+    cart.forEach((item, index) => {
+
+        const itemTotal =
+            item.price * item.quantity;
+
+        total += itemTotal;
+
+
+        html += `
+
+            <div class="cart-item">
+
+                <h3>${item.name}</h3>
+
+                <p>
+                    ₹${item.price}
+                    ×
+                    ${item.quantity}
+                    =
+                    ₹${itemTotal}
+                </p>
+
+                <button
+                    class="increaseBtn"
+                    data-index="${index}"
+                >
+                    +
+                </button>
+
+                <strong>
+                    ${item.quantity}
+                </strong>
+
+                <button
+                    class="decreaseBtn"
+                    data-index="${index}"
+                >
+                    −
+                </button>
+
+            </div>
+
+        `;
+    });
+
+
+    html += `
+
+            <hr>
+
+            <h2>Total: ₹${total}</h2>
+
+            <br>
+
+            <button
+                id="sendKitchenBtn"
+                ${cart.length === 0 ? "disabled" : ""}
+            >
+                👨‍🍳 SEND TO KITCHEN
+            </button>
+
+            <br><br>
+
+            <button id="backMenuBtn">
+                ← BACK TO MENU
+            </button>
+
+        </div>
+    `;
+
+
+    document.getElementById("app").innerHTML = html;
+
+
+    /* INCREASE */
+
+    document
+        .querySelectorAll(".increaseBtn")
+        .forEach(button => {
+
+            button.addEventListener("click", function() {
+
+                increaseItem(
+                    Number(this.dataset.index)
+                );
+
+            });
+
+        });
+
+
+    /* DECREASE */
+
+    document
+        .querySelectorAll(".decreaseBtn")
+        .forEach(button => {
+
+            button.addEventListener("click", function() {
+
+                decreaseItem(
+                    Number(this.dataset.index)
+                );
+
+            });
+
+        });
+
+
+    /* SEND */
+
+    document
+        .getElementById("sendKitchenBtn")
+        .addEventListener("click", sendToKitchen);
+
+
+    /* BACK */
+
+    document
+        .getElementById("backMenuBtn")
+        .addEventListener("click", showMenu);
+}
+
+
+/* =========================
+   INCREASE
+========================= */
+
+function increaseItem(index) {
+
+    cart[index].quantity++;
+
+    showCart();
+}
+
+
+/* =========================
+   DECREASE
+========================= */
+
+function decreaseItem(index) {
+
+    cart[index].quantity--;
+
+
+    if (cart[index].quantity <= 0) {
+
+        cart.splice(index, 1);
+
+    }
+
+
+    showCart();
+}
+
+
+/* =========================
+   SEND TO KITCHEN
+========================= */
+
+async function sendToKitchen() {
+
+    if (cart.length === 0) {
+
+        alert("Cart is empty!");
+
+        return;
+    }
+
+
+    const total = cart.reduce(
+
+        (sum, item) =>
+            sum + (item.price * item.quantity),
+
+        0
+
+    );
+
+
+    try {
+
+        await addDoc(
+
+            collection(db, "orders"),
+
+            {
+
+                table: selectedTable,
+
+                items: cart,
+
+                total: total,
+
+                status: "pending",
+
+                createdAt: Date.now()
 
             }
 
-        }
+        );
 
 
-        // -------------------------------
-        // TABLE SCREEN
-        // -------------------------------
-
-        function showTables() {
-
-            document.body.innerHTML = `
-
-                <div class="tables-page">
-
-                    <h1>🍽️ Select Table</h1>
-
-                    <p>Welcome, Waiter</p>
+        alert(
+            "✅ Order for Table " +
+            selectedTable +
+            " sent to kitchen!"
+        );
 
 
-                    <div class="tables">
+        cart = [];
+
+        showTables();
 
 
-                        <button
-                            class="table available"
-                            onclick="selectTable(1)"
-                        >
-                            Table 1<br>
-                            <span>Available</span>
-                        </button>
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            "❌ Could not send order.\n\n" +
+            error.message
+        );
+
+    }
+}
 
 
-                        <button
-                            class="table available"
-                            onclick="selectTable(2)"
-                        >
-                            Table 2<br>
-                            <span>Available</span>
-                        </button>
+/* =========================
+   KITCHEN PAGE
+========================= */
+
+function kitchenPage() {
+
+    document.getElementById("app").innerHTML = `
+
+        <div class="kitchen-page">
+
+            <h1>👨‍🍳 KITCHEN DISPLAY</h1>
+
+            <h3>🔴 LIVE ORDERS</h3>
+
+            <div id="orders">
+
+                <h2>Loading orders...</h2>
+
+            </div>
+
+        </div>
+    `;
 
 
-                        <button
-                            class="table available"
-                            onclick="selectTable(3)"
-                        >
-                            Table 3<br>
-                            <span>Available</span>
-                        </button>
+    listenForOrders();
+}
 
 
-                        <button
-                            class="table available"
-                            onclick="selectTable(4)"
-                        >
-                            Table 4<br>
-                            <span>Available</span>
-                        </button>
+/* =========================
+   REAL-TIME LISTENER
+========================= */
+
+function listenForOrders() {
+
+    const ordersElement =
+        document.getElementById("orders");
 
 
-                        <button
-                            class="table available"
-                            onclick="selectTable(5)"
-                        >
-                            Table 5<br>
-                            <span>Available</span>
-                        </button>
+    onSnapshot(
+
+        collection(db, "orders"),
+
+        snapshot => {
+
+            ordersElement.innerHTML = "";
+
+            let pendingOrders = 0;
 
 
-                        <button
-                            class="table available"
-                            onclick="selectTable(6)"
-                        >
-                            Table 6<br>
-                            <span>Available</span>
-                        </button>
+            snapshot.forEach(orderDoc => {
+
+                const order =
+                    orderDoc.data();
 
 
-                    </div>
+                if (order.status === "completed") {
 
-                </div>
+                    return;
 
-            `;
-
-        }
+                }
 
 
-        // -------------------------------
-        // SELECT TABLE
-        // -------------------------------
-
-        function selectTable(tableNumber) {
-
-            selectedTable = tableNumber;
-
-            cart = [];
-
-            showMenu(tableNumber);
-
-        }
+                pendingOrders++;
 
 
-        // -------------------------------
-        // MENU
-        // -------------------------------
-
-        function showMenu(tableNumber) {
-
-            document.body.innerHTML = `
-
-                <div class="menu-page">
-
-                    <h1>🍽️ Hotel Menu</h1>
-
-                    <h2>Table ${tableNumber}</h2>
+                let itemsHTML = "";
 
 
-                    <div class="menu">
+                order.items.forEach(item => {
 
+                    itemsHTML += `
 
-                        <div class="menu-item">
+                        <div class="kitchen-item">
 
-                            <h3>Chicken Biriyani</h3>
+                            <span>
+                                ${item.name}
+                            </span>
 
-                            <p>₹180</p>
-
-                            <button
-                                onclick="addItem('Chicken Biriyani', 180)"
-                            >
-                                ADD
-                            </button>
+                            <strong>
+                                × ${item.quantity}
+                            </strong>
 
                         </div>
 
-
-                        <div class="menu-item">
-
-                            <h3>Chicken 65</h3>
-
-                            <p>₹160</p>
-
-                            <button
-                                onclick="addItem('Chicken 65', 160)"
-                            >
-                                ADD
-                            </button>
-
-                        </div>
+                    `;
+                });
 
 
-                        <div class="menu-item">
-
-                            <h3>Parotta</h3>
-
-                            <p>₹20</p>
-
-                            <button
-                                onclick="addItem('Parotta', 20)"
-                            >
-                                ADD
-                            </button>
-
-                        </div>
+                const card =
+                    document.createElement("div");
 
 
-                        <div class="menu-item">
-
-                            <h3>Fried Rice</h3>
-
-                            <p>₹140</p>
-
-                            <button
-                                onclick="addItem('Fried Rice', 140)"
-                            >
-                                ADD
-                            </button>
-
-                        </div>
+                card.className =
+                    "order-card";
 
 
-                        <div class="menu-item">
+                card.innerHTML = `
 
-                            <h3>Chicken Fried Rice</h3>
+                    <h2>
+                        🔔 TABLE ${order.table}
+                    </h2>
 
-                            <p>₹170</p>
+                    <hr>
 
-                            <button
-                                onclick="addItem('Chicken Fried Rice', 170)"
-                            >
-                                ADD
-                            </button>
+                    ${itemsHTML}
 
-                        </div>
+                    <hr>
 
-
-                        <div class="menu-item">
-
-                            <h3>Coke</h3>
-
-                            <p>₹40</p>
-
-                            <button
-                                onclick="addItem('Coke', 40)"
-                            >
-                                ADD
-                            </button>
-
-                        </div>
-
-
-                    </div>
-
+                    <h3>
+                        Total: ₹${order.total}
+                    </h3>
 
                     <br>
 
-
-                    <button onclick="showCart()">
-
-                        🛒 VIEW CART
-
+                    <button
+                        class="complete-button"
+                        data-id="${orderDoc.id}"
+                    >
+                        ✅ ORDER COMPLETED
                     </button>
 
-
-                </div>
-
-            `;
-
-        }
+                `;
 
 
-        // -------------------------------
-        // ADD ITEM
-        // -------------------------------
+                ordersElement.appendChild(card);
 
-        function addItem(name, price) {
-
-            const existingItem =
-                cart.find(item => item.name === name);
+            });
 
 
-            if (existingItem) {
+            if (pendingOrders === 0) {
 
-                existingItem.quantity++;
+                ordersElement.innerHTML = `
 
-            } else {
+                    <div class="no-orders">
 
-                cart.push({
-
-                    name: name,
-
-                    price: price,
-
-                    quantity: 1
-
-                });
-
-            }
-
-
-            alert(name + " added to cart!");
-
-        }
-
-
-        // -------------------------------
-        // CART
-        // -------------------------------
-
-        function showCart() {
-
-            let cartHTML = "";
-
-            let total = 0;
-
-
-            cart.forEach((item, index) => {
-
-                const itemTotal =
-                    item.price * item.quantity;
-
-
-                total += itemTotal;
-
-
-                cartHTML += `
-
-                    <div class="cart-item">
-
-                        <h3>
-                            ${item.name}
-                        </h3>
-
+                        <h2>🍽️ No pending orders</h2>
 
                         <p>
-
-                            ₹${item.price}
-                            ×
-                            ${item.quantity}
-
-                            =
-                            ₹${itemTotal}
-
+                            Waiting for new orders...
                         </p>
-
-
-                        <button
-                            onclick="increaseItem(${index})"
-                        >
-                            +
-                        </button>
-
-
-                        <button
-                            onclick="decreaseItem(${index})"
-                        >
-                            −
-                        </button>
 
                     </div>
 
                 `;
 
-            });
-
-
-            if (cart.length === 0) {
-
-                cartHTML =
-                    "<p>Your cart is empty.</p>";
-
             }
 
 
-            document.body.innerHTML = `
+            /* COMPLETE BUTTONS */
 
-                <div class="cart-page">
+            document
+                .querySelectorAll(".complete-button")
+                .forEach(button => {
 
+                    button.addEventListener(
+                        "click",
+                        function() {
 
-                    <h1>
-                        🛒 Order Cart
-                    </h1>
+                            completeOrder(
+                                this.dataset.id
+                            );
 
+                        }
+                    );
 
-                    <h2>
-                        Table ${selectedTable}
-                    </h2>
+                });
 
+        },
 
-                    ${cartHTML}
+        error => {
 
+            console.error(error);
 
-                    <hr>
+            ordersElement.innerHTML = `
 
+                <div class="error">
 
-                    <h2>
-                        Total: ₹${total}
-                    </h2>
-
-
-                    <br>
-
-
-                    <button onclick="sendToKitchen()">
-
-                        👨‍🍳 SEND TO KITCHEN
-
-                    </button>
-
+                    ❌ Firebase Error
 
                     <br><br>
 
-
-                    <button onclick="showMenu(selectedTable)">
-
-                        ← BACK TO MENU
-
-                    </button>
-
-
-                    <br><br>
-
-
-                    <button onclick="showTables()">
-
-                        ← CHANGE TABLE
-
-                    </button>
-
+                    ${error.message}
 
                 </div>
 
@@ -471,58 +800,77 @@
 
         }
 
-
-        // -------------------------------
-        // INCREASE QUANTITY
-        // -------------------------------
-
-        function increaseItem(index) {
-
-            cart[index].quantity++;
-
-            showCart();
-
-        }
+    );
+}
 
 
-        // -------------------------------
-        // DECREASE QUANTITY
-        // -------------------------------
+/* =========================
+   COMPLETE ORDER
+========================= */
 
-        function decreaseItem(index) {
+async function completeOrder(orderId) {
 
-            cart[index].quantity--;
+    try {
 
+        await updateDoc(
 
-            if (cart[index].quantity <= 0) {
+            doc(db, "orders", orderId),
 
-                cart.splice(index, 1);
-
+            {
+                status: "completed"
             }
 
+        );
 
-            showCart();
+    } catch (error) {
 
-        }
+        alert(
+            "❌ Could not complete order:\n" +
+            error.message
+        );
 
-
-        // -------------------------------
-        // SEND TO KITCHEN
-        // -------------------------------
-
-        function sendToKitchen() {
-
-            alert(
-                "✅ Order for Table "
-                + selectedTable
-                + " sent to kitchen!"
-            );
-
-        }
+    }
+}
 
 
-    </script>
+/* =========================
+   OPEN KITCHEN
+========================= */
+
+function openKitchen() {
+
+    window.open(
+
+        window.location.pathname +
+        "?kitchen=true",
+
+        "_blank"
+
+    );
+}
+
+
+/* =========================
+   START WEBSITE
+========================= */
+
+const params =
+    new URLSearchParams(
+        window.location.search
+    );
+
+
+if (params.get("kitchen") === "true") {
+
+    kitchenPage();
+
+} else {
+
+    loginPage();
+
+}
+
+</script>
 
 </body>
-
 </html>
