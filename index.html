@@ -642,12 +642,10 @@ function kitchenPage() {
 /* =========================
    REAL-TIME LISTENER
 ========================= */
-
 function listenForOrders() {
 
     const ordersElement =
         document.getElementById("orders");
-
 
     onSnapshot(
 
@@ -657,21 +655,182 @@ function listenForOrders() {
 
             ordersElement.innerHTML = "";
 
-            let pendingOrders = 0;
-
+            let pendingOrders = [];
 
             snapshot.forEach(orderDoc => {
 
-                const order =
-                    orderDoc.data();
+                const order = orderDoc.data();
 
+                if (order.status !== "completed") {
 
-                if (order.status === "completed") {
-
-                    return;
+                    pendingOrders.push({
+                        id: orderDoc.id,
+                        ...order
+                    });
 
                 }
 
+            });
+
+
+            /* =========================
+               NO PENDING ORDERS
+            ========================= */
+
+            if (pendingOrders.length === 0) {
+
+                ordersElement.innerHTML = `
+
+                    <div class="no-orders">
+
+                        <h2>🍽️ NO PENDING ORDERS</h2>
+
+                        <p>
+                            Waiting for new orders...
+                        </p>
+
+                    </div>
+
+                `;
+
+                return;
+            }
+
+
+            /* =========================
+               ORDERS LEFT
+            ========================= */
+
+            const countText =
+                pendingOrders.length === 1
+                    ? "1 ORDER LEFT"
+                    : pendingOrders.length + " ORDERS LEFT";
+
+
+            ordersElement.innerHTML = `
+
+                <h2 class="orders-left">
+                    🔴 ${countText}
+                </h2>
+
+            `;
+
+
+            /* =========================
+               SHOW EACH ORDER
+            ========================= */
+
+            pendingOrders.forEach(order => {
+
+                let itemsHTML = "";
+
+
+                order.items.forEach(item => {
+
+                    itemsHTML += `
+
+                        <div class="kitchen-item">
+
+                            <span>
+                                ${item.name}
+                            </span>
+
+                            <strong>
+                                × ${item.quantity}
+                            </strong>
+
+                        </div>
+
+                    `;
+
+                });
+
+
+                const card =
+                    document.createElement("div");
+
+
+                card.className = "order-card";
+
+
+                card.innerHTML = `
+
+                    <h2>
+                        🔔 TABLE ${order.table}
+                    </h2>
+
+                    <hr>
+
+                    ${itemsHTML}
+
+                    <hr>
+
+                    <h3>
+                        Total: ₹${order.total}
+                    </h3>
+
+                    <br>
+
+                    <button
+                        class="complete-button"
+                        data-id="${order.id}"
+                    >
+                        ✅ ORDER COMPLETED
+                    </button>
+
+                `;
+
+
+                ordersElement.appendChild(card);
+
+            });
+
+
+            /* =========================
+               COMPLETE BUTTONS
+            ========================= */
+
+            document
+                .querySelectorAll(".complete-button")
+                .forEach(button => {
+
+                    button.addEventListener(
+                        "click",
+                        function() {
+
+                            completeOrder(
+                                this.dataset.id
+                            );
+
+                        }
+                    );
+
+                });
+
+        },
+
+        error => {
+
+            console.error(error);
+
+            ordersElement.innerHTML = `
+
+                <div class="error">
+
+                    ❌ Firebase Error
+
+                    <br><br>
+
+                    ${error.message}
+
+                </div>
+
+            `;
+
+        }
+
+    );
+}
 
                 pendingOrders++;
 
